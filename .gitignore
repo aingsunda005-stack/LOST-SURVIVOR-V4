@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.playwright-cli/
+LastSurvivor/.godot/
+LastSurvivor/build/
+*.keystore
+*.jks
+LastSurvivor/Config/firebase_config.json

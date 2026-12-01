@@ -1,0 +1,59 @@
+name: Cloud Manifest & Resource Validation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'CloudDownload/**'
+      - 'src/game/cloudDownload.ts'
+      - 'server/cloudRoutes.ts'
+  pull_request:
+    paths:
+      - 'CloudDownload/**'
+      - 'src/game/cloudDownload.ts'
+      - 'server/cloudRoutes.ts'
+  workflow_dispatch:
+
+jobs:
+  validate-cloud-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate Cloud Manifest & URL Safety
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifest = JSON.parse(fs.readFileSync("CloudDownload/manifest.example.json", "utf8"));
+            const urlsCfg = JSON.parse(fs.readFileSync("CloudDownload/urls.config.example.json", "utf8"));
+            if (!Array.isArray(manifest.packs) || manifest.packs.length !== 8) {
+              throw new Error("Expected exactly 8 packs in manifest.example.json");
+            }
+            const allowedCats = new Set([
+              "CORE PACK", "BERMUDA MAP PACK", "HD TEXTURE PACK",
+              "CHARACTER PACK", "WEAPON PACK", "AUDIO PACK", "SAKURA SEASON PACK"
+            ]);
+            for (const p of manifest.packs) {
+              if (!p.downloadUrl.startsWith("https://")) throw new Error("Non-HTTPS URL: " + p.downloadUrl);
+              if (!/^[a-f0-9]{64}$/.test(p.sha256)) throw new Error("Invalid SHA256 hex for " + p.id);
+              if (!allowedCats.has(p.category)) throw new Error("Invalid category: " + p.category);
+              if (!(p.sizeBytes > 0)) throw new Error("Invalid sizeBytes for " + p.id);
+            }
+            if (!urlsCfg.manifestUrl.startsWith("https://")) throw new Error("manifestUrl must be HTTPS");
+            console.log("Validated", manifest.packs.length, "cloud packs cleanly.");
+          '
+
+      - name: Ensure No Oversized Resource Binaries Committed
+        run: |
+          LARGE_FILES=$(find CloudDownload -type f -size +5M)
+          if [ -n "$LARGE_FILES" ]; then
+            echo "ERROR: Large binary files must not be committed to Git:"
+            echo "$LARGE_FILES"
+            exit 1
+          fi

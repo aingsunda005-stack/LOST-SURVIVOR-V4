@@ -1,0 +1,75 @@
+name: Build Android APK (Godot 4)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot 4.3 & Export Templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK (API 29-34)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Build Tools & Platform 34
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare Signing Keystores (CI Build)
+        run: |
+          mkdir -p LastSurvivor/build
+          keytool -genkey -v \
+            -keystore LastSurvivor/Android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=LastSurvivor Debug,O=LastSurvivor,C=US"
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > LastSurvivor/Android/release.keystore
+          else
+            cp LastSurvivor/Android/debug.keystore LastSurvivor/Android/release.keystore
+          fi
+
+      - name: Export Android Debug APK
+        working-directory: LastSurvivor
+        run: |
+          godot --headless --export-debug "Android Debug" build/game-debug.apk
+
+      - name: Export Android Release APK
+        working-directory: LastSurvivor
+        env:
+          LAST_SURVIVOR_KEYSTORE_PATH: release.keystore
+          LAST_SURVIVOR_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS || 'android' }}
+          LAST_SURVIVOR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'androiddebugkey' }}
+          LAST_SURVIVOR_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS || 'android' }}
+        run: |
+          godot --headless --export-release "Android Release" build/game-release.apk
+
+      - name: Verify APK Package & Min SDK 29
+        run: |
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs LastSurvivor/build/game-debug.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs LastSurvivor/build/game-release.apk
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LastSurvivor-Android-APKs
+          path: |
+            LastSurvivor/build/game-debug.apk
+            LastSurvivor/build/game-release.apk

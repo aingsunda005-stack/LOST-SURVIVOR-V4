@@ -1,0 +1,6 @@
+{
+  "name": "Last Survivor – 3D Battle Royale Online",
+  "description": "Original 3D multiplayer battle royale with futuristic lobby, party matchmaking, weapon ballistics, dynamic safe zones, Lucky Royale, Shop, Vault, and Android-ready landscape touch controls.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

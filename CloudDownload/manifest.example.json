@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "game": "Last Survivor",
+  "packs": [
+    {
+      "id": "core_expansion",
+      "name": "Paket Ekspansi Utama",
+      "category": "CORE PACK",
+      "version": "1.4.2",
+      "sizeBytes": 8388608,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+      "required": true,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/core_expansion.lspak",
+      "androidTargetPath": "user://resources/core/core_expansion.lspak"
+    },
+    {
+      "id": "maps_modes",
+      "name": "Peta dan Mode Baru",
+      "category": "BERMUDA MAP PACK",
+      "version": "1.4.0",
+      "sizeBytes": 4194304,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/maps_modes.lspak",
+      "androidTargetPath": "user://resources/maps/maps_modes.lspak"
+    },
+    {
+      "id": "bermuda_resources",
+      "name": "Bermuda Map Resources",
+      "category": "BERMUDA MAP PACK",
+      "version": "2.1.0",
+      "sizeBytes": 5242880,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/bermuda_resources.lspak",
+      "androidTargetPath": "user://resources/maps/bermuda_resources.lspak"
+    },
+    {
+      "id": "hd_textures",
+      "name": "HD Texture Pack",
+      "category": "HD TEXTURE PACK",
+      "version": "1.3.1",
+      "sizeBytes": 6291456,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/hd_textures.lspak",
+      "androidTargetPath": "user://resources/textures/hd_textures.lspak"
+    },
+    {
+      "id": "character_skins",
+      "name": "Character and Skin Pack",
+      "category": "CHARACTER PACK",
+      "version": "1.5.0",
+      "sizeBytes": 3145728,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000005",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/character_skins.lspak",
+      "androidTargetPath": "user://resources/characters/character_skins.lspak"
+    },
+    {
+      "id": "weapon_anim",
+      "name": "Weapon and Animation Pack",
+      "category": "WEAPON PACK",
+      "version": "1.4.5",
+      "sizeBytes": 2621440,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000006",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/weapon_anim.lspak",
+      "androidTargetPath": "user://resources/weapons/weapon_anim.lspak"
+    },
+    {
+      "id": "audio_music",
+      "name": "Audio and Music Pack",
+      "category": "AUDIO PACK",
+      "version": "1.2.4",
+      "sizeBytes": 2097152,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000007",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/audio_music.lspak",
+      "androidTargetPath": "user://resources/audio/audio_music.lspak"
+    },
+    {
+      "id": "sakura_season1",
+      "name": "Sakura Season 1 Pack",
+      "category": "SAKURA SEASON PACK",
+      "version": "1.0.9",
+      "sizeBytes": 3670016,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000008",
+      "required": false,
+      "downloadUrl": "https://cdn.example.com/last-survivor/packs/sakura_season1.lspak",
+      "androidTargetPath": "user://resources/events/sakura_season1.lspak"
+    }
+  ]
+}

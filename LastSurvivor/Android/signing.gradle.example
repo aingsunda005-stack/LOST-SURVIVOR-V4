@@ -1,0 +1,19 @@
+// Copy this file to LastSurvivor/Android/signing.gradle and fill in your real release keystore details.
+// NEVER commit *.keystore, *.jks, or signing.gradle containing passwords to git.
+
+android {
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        release {
+            storeFile file('release.keystore')
+            storePassword 'CHANGE_ME_STORE_PASSWORD'
+            keyAlias 'lastsurvivor'
+            keyPassword 'CHANGE_ME_KEY_PASSWORD'
+        }
+    }
+}

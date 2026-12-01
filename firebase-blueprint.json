@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public tactical survivor profile visible to friends, party members, and ranked leaderboard (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "playerCode": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "rankTier": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Heroic", "Master", "Grandmaster"] },
+        "rankPoints": { "type": "number" },
+        "status": { "type": "string", "enum": ["online", "in_lobby", "in_match", "offline"] },
+        "selectedCharacterId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "totalMatches": { "type": "number" },
+        "totalWins": { "type": "number" },
+        "totalEliminations": { "type": "number" },
+        "seasonNumber": { "type": "number" },
+        "seasonTier": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "playerCode", "level", "xp", "rankTier", "rankPoints", "status", "selectedCharacterId", "totalMatches", "totalWins", "totalEliminations", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private player wallet, inventory, settings, HUD layout, season pass, and history restricted to owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "authProvider": { "type": "string", "enum": ["guest", "google", "facebook"] },
+        "coins": { "type": "number" },
+        "diamonds": { "type": "number" },
+        "ticketsGold": { "type": "number" },
+        "ticketsDiamond": { "type": "number" },
+        "ticketsEvent": { "type": "number" },
+        "ownedItems": { "type": "array" },
+        "equipped": { "type": "object" },
+        "settings": { "type": "object" },
+        "hudLayout": { "type": "object" },
+        "seasonNumber": { "type": "number" },
+        "seasonXp": { "type": "number" },
+        "seasonTier": { "type": "number" },
+        "seasonPassElite": { "type": "boolean" },
+        "claimedSeasonTiers": { "type": "array" },
+        "claimedAchievements": { "type": "array" },
+        "luckyHistory": { "type": "array" },
+        "luckyMeters": { "type": "object" },
+        "luckyTotalSpins": { "type": "object" },
+        "luckyFavorites": { "type": "array" },
+        "matchHistory": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "coins", "diamonds", "ticketsGold", "ticketsDiamond", "ownedItems", "equipped", "settings", "hudLayout", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two authenticated players.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromNickname": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toNickname": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromNickname", "toUid", "toNickname", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Mutual friendship edge between userA and userB.",
+      "type": "object",
+      "properties": {
+        "userA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userA", "userB", "createdAt"]
+    },
+    "PartyInvite": {
+      "title": "PartyInvite",
+      "description": "Lobby party invitation.",
+      "type": "object",
+      "properties": {
+        "partyId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromNickname": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["Classic", "Ranked", "Training Ground", "Battle Royale"] },
+        "teamSize": { "type": "string", "enum": ["Solo", "Duo", "Squad"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partyId", "fromUid", "fromNickname", "toUid", "mode", "status", "createdAt"]
+    },
+    "PlayerMail": {
+      "title": "PlayerMail",
+      "description": "System or reward mail addressed to a single player.",
+      "type": "object",
+      "properties": {
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "rewardCoins": { "type": "number" },
+        "rewardDiamonds": { "type": "number" },
+        "claimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["toUid", "title", "body", "rewardCoins", "rewardDiamonds", "claimed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public player profile cards & Season 1 leaderboard entries without PII."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private player wallet, inventory, season pass, settings, and history."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Pending and resolved friend requests."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Mutual friendship links."
+    },
+    "/party_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/PartyInvite" },
+      "description": "Lobby party invitations."
+    },
+    "/mail/{mailId}": {
+      "schema": { "$ref": "#/entities/PlayerMail" },
+      "description": "Player inbox rewards and system messages."
+    }
+  }
+}

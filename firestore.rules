@@ -1,0 +1,288 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Supports Guest (Anonymous), Google, and Facebook Firebase Auth users
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampStr(val) {
+      return val is string && val.size() >= 10 && val.size() <= 40;
+    }
+
+    function isValidUserPublic(data) {
+      return data.keys().hasAll([
+        'uid', 'nickname', 'playerCode', 'level', 'xp', 'rankTier', 'rankPoints',
+        'status', 'selectedCharacterId', 'totalMatches', 'totalWins', 'totalEliminations', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'nickname', 'playerCode', 'level', 'xp', 'rankTier', 'rankPoints',
+        'status', 'selectedCharacterId', 'totalMatches', 'totalWins', 'totalEliminations',
+        'seasonNumber', 'seasonTier', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 24
+      && data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 16
+      && data.level is number && data.level >= 1 && data.level <= 1000
+      && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+      && data.rankTier in ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Heroic', 'Master', 'Grandmaster']
+      && data.rankPoints is number && data.rankPoints >= 0 && data.rankPoints <= 1000000
+      && data.status in ['online', 'in_lobby', 'in_match', 'offline']
+      && data.selectedCharacterId is string && data.selectedCharacterId.size() >= 1 && data.selectedCharacterId.size() <= 64
+      && data.totalMatches is number && data.totalMatches >= 0 && data.totalMatches <= 1000000
+      && data.totalWins is number && data.totalWins >= 0 && data.totalWins <= 1000000
+      && data.totalEliminations is number && data.totalEliminations >= 0 && data.totalEliminations <= 10000000
+      && (!data.keys().hasAny(['seasonNumber']) || (data.seasonNumber is number && data.seasonNumber >= 1 && data.seasonNumber <= 100))
+      && (!data.keys().hasAny(['seasonTier']) || (data.seasonTier is number && data.seasonTier >= 1 && data.seasonTier <= 100))
+      && isValidTimestampStr(data.updatedAt);
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+        'uid', 'coins', 'diamonds', 'ticketsGold', 'ticketsDiamond',
+        'ownedItems', 'equipped', 'settings', 'hudLayout', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'authProvider', 'coins', 'diamonds', 'ticketsGold', 'ticketsDiamond', 'ticketsEvent',
+        'ownedItems', 'equipped', 'settings', 'hudLayout',
+        'seasonNumber', 'seasonXp', 'seasonTier', 'seasonPassElite', 'claimedSeasonTiers',
+        'claimedAchievements', 'luckyHistory', 'luckyMeters', 'luckyTotalSpins', 'luckyFavorites',
+        'matchHistory', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && (!data.keys().hasAny(['email']) || (data.email is string && data.email.size() <= 160))
+      && (!data.keys().hasAny(['authProvider']) || (data.authProvider in ['guest', 'google', 'facebook']))
+      && data.coins is number && data.coins >= 0 && data.coins <= 100000000
+      && data.diamonds is number && data.diamonds >= 0 && data.diamonds <= 100000000
+      && data.ticketsGold is number && data.ticketsGold >= 0 && data.ticketsGold <= 10000
+      && data.ticketsDiamond is number && data.ticketsDiamond >= 0 && data.ticketsDiamond <= 10000
+      && (!data.keys().hasAny(['ticketsEvent']) || (data.ticketsEvent is number && data.ticketsEvent >= 0 && data.ticketsEvent <= 10000))
+      && data.ownedItems is list && data.ownedItems.size() <= 200
+      && (data.ownedItems.size() == 0 || data.ownedItems[0] is string)
+      && data.equipped is map && data.equipped.size() <= 20
+      && data.settings is map && data.settings.size() <= 30
+      && data.hudLayout is map && data.hudLayout.size() <= 30
+      && (!data.keys().hasAny(['seasonNumber']) || (data.seasonNumber is number && data.seasonNumber >= 1 && data.seasonNumber <= 100))
+      && (!data.keys().hasAny(['seasonXp']) || (data.seasonXp is number && data.seasonXp >= 0 && data.seasonXp <= 1000000))
+      && (!data.keys().hasAny(['seasonTier']) || (data.seasonTier is number && data.seasonTier >= 1 && data.seasonTier <= 100))
+      && (!data.keys().hasAny(['seasonPassElite']) || data.seasonPassElite is bool)
+      && (!data.keys().hasAny(['claimedSeasonTiers']) || (data.claimedSeasonTiers is list && data.claimedSeasonTiers.size() <= 100))
+      && (!data.keys().hasAny(['claimedAchievements']) || (data.claimedAchievements is list && data.claimedAchievements.size() <= 50 && (data.claimedAchievements.size() == 0 || data.claimedAchievements[0] is string)))
+      && (!data.keys().hasAny(['luckyHistory']) || (data.luckyHistory is list && data.luckyHistory.size() <= 50))
+      && (!data.keys().hasAny(['luckyMeters']) || (data.luckyMeters is map && data.luckyMeters.size() <= 20))
+      && (!data.keys().hasAny(['luckyTotalSpins']) || (data.luckyTotalSpins is map && data.luckyTotalSpins.size() <= 20))
+      && (!data.keys().hasAny(['luckyFavorites']) || (data.luckyFavorites is list && data.luckyFavorites.size() <= 40 && (data.luckyFavorites.size() == 0 || data.luckyFavorites[0] is string)))
+      && (!data.keys().hasAny(['matchHistory']) || (data.matchHistory is list && data.matchHistory.size() <= 50))
+      && isValidTimestampStr(data.updatedAt);
+    }
+
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll([
+        'fromUid', 'fromNickname', 'toUid', 'toNickname', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'fromUid', 'fromNickname', 'toUid', 'toNickname', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.fromUid)
+      && isValidId(data.toUid)
+      && data.fromUid != data.toUid
+      && data.fromNickname is string && data.fromNickname.size() >= 2 && data.fromNickname.size() <= 24
+      && data.toNickname is string && data.toNickname.size() >= 2 && data.toNickname.size() <= 24
+      && data.status in ['pending', 'accepted', 'rejected']
+      && isValidTimestampStr(data.createdAt)
+      && isValidTimestampStr(data.updatedAt);
+    }
+
+    function isValidFriendship(data) {
+      return data.keys().hasAll(['userA', 'userB', 'createdAt'])
+      && data.keys().hasOnly(['userA', 'userB', 'createdAt'])
+      && isValidId(data.userA)
+      && isValidId(data.userB)
+      && data.userA != data.userB
+      && isValidTimestampStr(data.createdAt);
+    }
+
+    function isValidPartyInvite(data) {
+      return data.keys().hasAll(['partyId', 'fromUid', 'fromNickname', 'toUid', 'mode', 'status', 'createdAt'])
+      && data.keys().hasOnly(['partyId', 'fromUid', 'fromNickname', 'toUid', 'mode', 'teamSize', 'status', 'createdAt'])
+      && isValidId(data.partyId)
+      && isValidId(data.fromUid)
+      && isValidId(data.toUid)
+      && data.fromUid != data.toUid
+      && data.fromNickname is string && data.fromNickname.size() >= 2 && data.fromNickname.size() <= 24
+      && data.mode in ['Classic', 'Ranked', 'Training Ground', 'Battle Royale']
+      && (!data.keys().hasAny(['teamSize']) || (data.teamSize in ['Solo', 'Duo', 'Squad']))
+      && data.status in ['pending', 'accepted', 'rejected', 'expired']
+      && isValidTimestampStr(data.createdAt);
+    }
+
+    function isValidMail(data) {
+      return data.keys().hasAll(['toUid', 'title', 'body', 'rewardCoins', 'rewardDiamonds', 'claimed', 'createdAt'])
+      && data.keys().hasOnly(['toUid', 'title', 'body', 'rewardCoins', 'rewardDiamonds', 'claimed', 'createdAt'])
+      && isValidId(data.toUid)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+      && data.body is string && data.body.size() >= 1 && data.body.size() <= 400
+      && data.rewardCoins is number && data.rewardCoins >= 0 && data.rewardCoins <= 100000
+      && data.rewardDiamonds is number && data.rewardDiamonds >= 0 && data.rewardDiamonds <= 10000
+      && data.claimed is bool
+      && isValidTimestampStr(data.createdAt);
+    }
+
+    // --- Collection Rules ---
+
+    // Connection test doc
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    // Public player profile cards & leaderboard (no PII)
+    match /users_public/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.uid is string;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserPublic(incoming());
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && incoming().uid == existing().uid
+        && incoming().playerCode == existing().playerCode
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname', 'level', 'xp', 'rankTier', 'rankPoints', 'status',
+          'selectedCharacterId', 'totalMatches', 'totalWins', 'totalEliminations',
+          'seasonNumber', 'seasonTier', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Private player profile (PII & wallet isolated to owner)
+    match /users_private/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserPrivate(incoming());
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'authProvider', 'coins', 'diamonds', 'ticketsGold', 'ticketsDiamond', 'ticketsEvent',
+          'ownedItems', 'equipped', 'settings', 'hudLayout',
+          'seasonNumber', 'seasonXp', 'seasonTier', 'seasonPassElite', 'claimedSeasonTiers',
+          'claimedAchievements', 'luckyHistory', 'luckyMeters', 'luckyTotalSpins', 'luckyFavorites',
+          'matchHistory', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Friend Requests
+    match /friend_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isSignedIn()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().createdAt == existing().createdAt
+        && existing().toUid == request.auth.uid
+        && incoming().status in ['accepted', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(requestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+    }
+
+    // Mutual Friendships
+    match /friendships/{friendshipId} {
+      allow get: if isSignedIn() && isValidId(friendshipId)
+        && (existing().userA == request.auth.uid || existing().userB == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.userA == request.auth.uid || resource.data.userB == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(friendshipId)
+        && isValidFriendship(incoming())
+        && (incoming().userA == request.auth.uid || incoming().userB == request.auth.uid);
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(friendshipId)
+        && (existing().userA == request.auth.uid || existing().userB == request.auth.uid);
+    }
+
+    // Party Invites
+    match /party_invites/{inviteId} {
+      allow get: if isSignedIn() && isValidId(inviteId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidPartyInvite(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().status == 'pending';
+      allow update: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidPartyInvite(incoming())
+        && existing().status == 'pending'
+        && incoming().partyId == existing().partyId
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().createdAt == existing().createdAt
+        && existing().toUid == request.auth.uid
+        && incoming().status in ['accepted', 'rejected', 'expired']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isSignedIn() && isValidId(inviteId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+    }
+
+    // Player Mail
+    match /mail/{mailId} {
+      allow get: if isSignedIn() && isValidId(mailId) && existing().toUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.toUid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(mailId)
+        && isValidMail(incoming())
+        && incoming().toUid == request.auth.uid
+        && incoming().claimed == false;
+      allow update: if isSignedIn()
+        && isValidId(mailId)
+        && isValidMail(incoming())
+        && existing().toUid == request.auth.uid
+        && existing().claimed == false
+        && incoming().claimed == true
+        && incoming().toUid == existing().toUid
+        && incoming().rewardCoins == existing().rewardCoins
+        && incoming().rewardDiamonds == existing().rewardDiamonds
+        && incoming().diff(existing()).affectedKeys().hasOnly(['claimed']);
+      allow delete: if false;
+    }
+  }
+}

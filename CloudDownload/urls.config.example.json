@@ -1,0 +1,11 @@
+{
+  "manifestUrl": "https://cdn.example.com/last-survivor/manifest.json",
+  "cdnBaseUrl": "https://cdn.example.com/last-survivor/packs",
+  "fallbackMirrors": [
+    "https://mirror-sea.example.com/last-survivor/packs"
+  ],
+  "requestTimeoutMs": 15000,
+  "maxAutoRetries": 3,
+  "supportsRangeRequests": true,
+  "requireHttps": true
+}
