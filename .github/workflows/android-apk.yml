@@ -25,8 +25,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # v4 avoids the deprecated Android SDK "tools" package issue in v3.
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
       - name: Install Android SDK Packages
         run: |
@@ -36,7 +39,7 @@ jobs:
 
       - name: Prepare Signing Keystores (CI Build)
         run: |
-          mkdir -p LastSurvivor/build
+          mkdir -p LastSurvivor/build LastSurvivor/Android
           keytool -genkey -v \
             -keystore LastSurvivor/Android/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
@@ -75,3 +78,4 @@ jobs:
           path: |
             LastSurvivor/build/game-debug.apk
             LastSurvivor/build/game-release.apk
+            
